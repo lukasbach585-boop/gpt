@@ -1,0 +1,72 @@
+#kl[hidden],#kl [hidden]{display:none!important}
+#kl{background:#f3f4ea;color:#132d2b;font:16px/1.53 system-ui,sans-serif;--ink:#132d2b;--green:#006556;--muted:#415d57;--soft:#e1eee7;--line:#cbd9ce}
+#kl *{box-sizing:border-box}
+#kl button,#kl textarea,#kl input{font:inherit}
+#kl button{cursor:pointer;min-height:42px}
+#kl button:focus-visible,#kl textarea:focus-visible,#kl summary:focus-visible{outline:3px solid #b65b20;outline-offset:3px}
+#kl-body:focus,#kl-feedback:focus{outline:none}
+.kl-top{border-bottom:1px solid #ffffff36;background:#0d3331;color:#eff8ed}
+.kl-top>div{max-width:1180px;margin:auto;padding:12px clamp(14px,4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kl-brand{font-size:15px;font-weight:800;letter-spacing:.065em}
+.kl-darkbtn{border:1px solid #83b3a5;background:transparent;color:#fff;border-radius:10px;padding:6px 12px}
+.kl-hero{background:#0d3331;color:#fff;padding:clamp(24px,6vw,58px) clamp(14px,4vw,36px);background-image:radial-gradient(ellipse at 86% 20%,#17634e 0%,transparent 55%)}
+.kl-hero>div{max-width:1110px;margin:auto}
+.kl-hero h1{font-size:clamp(35px,8vw,72px);line-height:1.04;letter-spacing:-.055em;margin:9px 0 11px;font-weight:790;color:#fff}
+.kl-hero #kl-visual-hero{margin-top:7px}.kl-hero p{margin:0;color:#d9ede3;max-width:61ch}
+.kl-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:#85dec3}
+.kl-number{display:inline-flex;font-size:12px;font-weight:800;color:#285d50;border:1px solid #c1d8cc;border-radius:20px;padding:2px 8px;white-space:nowrap;align-self:start}
+.kl-shell{max-width:1180px;margin:auto;padding:18px clamp(12px,4vw,36px) 48px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px}
+.kl-side{min-width:0}
+.kl-sidenav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.kl-card{background:#fcfdf8;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px);min-width:0}
+#kl h2,#kl h3,#kl p{overflow-wrap:anywhere}
+#kl h2{font-size:clamp(24px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:4px 0 10px;color:var(--ink)}
+#kl h3{margin:0 0 8px;font-size:17px}
+#kl p{margin:0 0 14px}
+.kl-side h2{font-size:18px!important;letter-spacing:0!important}
+.kl-muted{color:var(--muted);font-size:14px}
+.kl-btn,.kl-nav,.kl-chip{border:1px solid #aebfb4;background:#fff;color:var(--ink);border-radius:10px;padding:8px 11px;text-align:left}
+.kl-btn:hover,.kl-nav:hover,.kl-chip:hover{background:#eef7ef}
+.kl-btn[aria-pressed=true],.kl-chip[aria-pressed=true],.kl-nav[aria-current=true]{border:2px solid #007363;background:#d9f1e7;color:#063e35;padding:7px 10px}
+.kl-btn:disabled{opacity:.55;cursor:not-allowed}
+.kl-primary{background:var(--green);color:white;border-color:var(--green);font-weight:730}
+.kl-primary:hover{background:#014d42}
+.kl-nav{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;font-size:14px!important}.kl-nav b{font-weight:550;overflow-wrap:anywhere;line-height:1.28}
+.kl-nav span{font-size:11px;color:#365b52}
+.kl-inline{display:flex;flex-wrap:wrap;gap:8px}
+.kl-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;margin:6px 0 15px}
+.kl-chip{height:100%;width:100%;overflow-wrap:anywhere}
+.kl-chip small{display:block;color:#365b52;font-size:12px;font-weight:750;margin-bottom:3px}
+.kl-options{display:grid;gap:6px;margin-bottom:13px}
+.kl-question{font-weight:750;margin:15px 0 7px!important}
+.kl-note{border-left:3px solid #258c75;background:#edf7ef;padding:9px 12px;border-radius:4px;margin:10px 0 14px;font-size:14px}
+.kl-error{border-color:#a54924;background:#fff0e5}
+.kl-track{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 16px}
+.kl-track span{background:#e2eee6;border-radius:15px;padding:3px 8px;font-size:11px;color:#2d5b50}
+.kl-tagline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kl-tip{margin:12px 0}
+#kl textarea{display:block;width:100%;min-height:72px;margin:4px 0 13px;border:1px solid #91ad9c;border-radius:8px;padding:9px;background:#fff;color:var(--ink);resize:vertical}
+#kl summary{cursor:pointer;font-weight:650;margin-top:12px;color:#0f5348}
+.kl-status{font-size:13px;margin:5px 0}
+@media(max-width:720px){.kl-shell{grid-template-columns:1fr}.kl-side{order:2}.kl-sidenav{grid-template-columns:repeat(2,minmax(0,1fr))}.kl-nav{grid-template-columns:minmax(0,1fr);align-content:start}.kl-nav span{display:block}}
+@media(max-width:365px){.kl-nav{display:block}.kl-nav span{display:block}}
+.kv-title{margin-top:20px!important}
+.kv-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.kv-stage{border:1px solid #cbd9ce;border-radius:12px;padding:8px;display:grid;gap:6px;min-height:77px;color:#365b52;background:#f0f3eb;font-size:13px;font-weight:650;line-height:1.28}
+.kv-stage span{display:grid;place-items:center;width:22px;height:22px;background:#dce7dc;border-radius:50%;font-weight:800}
+.kv-stage.kv-done{background:#d9f1e7;border-color:#70a995;color:#083c33}
+.kv-stage.kv-active{animation:kv-advance .28s ease-out;border:2px solid #006556;padding:7px}
+@keyframes kv-advance{from{transform:translateY(3px);opacity:.65}to{transform:none;opacity:1}}
+.kv-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kv-metric{display:grid;gap:3px;padding:9px;border-radius:10px;background:#fff;border:1px solid #b6c8bc}
+.kv-metric small{color:#365b52}
+.kv-meter{height:5px;border-radius:6px;background:#dce7dc;overflow:hidden}
+.kv-meter i{display:block;height:100%;background:#006556;border-radius:6px;animation:kv-meter-in .23s ease-out;transform-origin:left}
+@keyframes kv-meter-in{from{transform:scaleX(0)}to{transform:none}}
+#kv-result:focus{outline:2px solid #156551;outline-offset:3px}
+@media(max-width:520px){.kv-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.kv-stage.kv-active,.kv-meter i{animation:none}}
+
+
+.praxis-host{min-width:0} .praxis-host #kl{border-radius:16px;overflow:hidden}
+@media (max-width:900px){.praxis-host .kl-shell{grid-template-columns:1fr}.praxis-host .kl-side{order:2}}

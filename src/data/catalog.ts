@@ -6,6 +6,7 @@ import { lateLearningVisuals } from './visuals-late';
 import { earlyExplanationSections } from './explanations-early';
 import { lateExplanationSections } from './explanations-late';
 import sourceLibrary from './source-library.json';
+import praxisLessons from './praxislessons.json';
 
 export const phases: Phase[] = [
   { id: 1, title: 'KI und Sprachmodelle verstehen', short: 'KI-Grundlagen', description: 'Ein belastbares Verständnis statt großer Versprechen.', weeks: [1], color: 'sage', icon: 'brain' },
@@ -27,13 +28,14 @@ const explanationSections = { ...earlyExplanationSections, ...lateExplanationSec
 
 export const baseContent: ContentPack = {
   schemaVersion: 1,
-  version: '2.2.0',
-  reviewedAt: '2026-10-07',
+  version: '2.3.0',
+  reviewedAt: '2026-12-12',
   title: 'KI-Management · 12 Module, 48 Lernwochen',
-  weeks: [...earlyWeeks, ...lateWeeks].map(week => ({
-    ...week,
-    lessons: week.lessons.map(lesson => ({ ...lesson, learningVisual: learningVisuals[lesson.id], explanationSections: explanationSections[lesson.id] })),
-  })),
+  weeks: [...earlyWeeks, ...lateWeeks].map(week => {
+    const lessonBase = week.lessons.map(lesson => ({ ...lesson, learningVisual: learningVisuals[lesson.id], explanationSections: explanationSections[lesson.id] }));
+    const supplement = (praxisLessons as Record<string, Pick<ContentPack['weeks'][number], 'lessons' | 'questions' | 'flashcards'>>)[String(week.id)];
+    return supplement ? { ...week, lessons: [...lessonBase, ...supplement.lessons], questions: [...week.questions, ...supplement.questions], flashcards: [...week.flashcards, ...supplement.flashcards] } : { ...week, lessons: lessonBase };
+  }),
   library: sourceLibrary,
 };
 

@@ -12,11 +12,12 @@ describe('Ausgelieferter Lernkatalog', () => {
     const pack = validateContentPack(baseContent);
     expect(pack.schemaVersion).toBe(1);
     // The file schema and the expanded learning-content release have independent versions.
-    expect(pack.version).toBe('2.2.0');
+    expect(pack.version).toBe('2.3.0');
     expect(pack.library?.schema_version).toBe('1.0');
     expect(pack.weeks).toHaveLength(12);
-    expect(pack.weeks.flatMap(week => week.lessons)).toHaveLength(36);
-    expect(pack.weeks.flatMap(week => week.questions)).toHaveLength(60);
+    expect(pack.weeks.flatMap(week => week.lessons)).toHaveLength(42);
+    expect(pack.weeks.flatMap(week => week.questions)).toHaveLength(78);
+    expect(pack.weeks.flatMap(week => week.flashcards)).toHaveLength(48);
     expect(pack.library).toEqual(sourceLibrary);
     expect(pack.library?.resources).toHaveLength(69);
     expect(pack.library?.monthly_plan).toHaveLength(12);
@@ -39,8 +40,8 @@ describe('Ausgelieferter Lernkatalog', () => {
   it('provides a distinct illustrated learning case for every lesson with no unmatched graphics', () => {
     const lessons = baseContent.weeks.flatMap(week => week.lessons);
     const graphics = { ...earlyLearningVisuals, ...lateLearningVisuals };
-    expect(Object.keys(graphics).sort()).toEqual(lessons.map(lesson => lesson.id).sort());
-    expect(new Set(lessons.map(lesson => lesson.learningVisual?.title)).size).toBe(36);
+    expect(Object.keys(graphics).sort()).toEqual(lessons.filter(lesson => !lesson.title.startsWith("Praxisfall:")).map(lesson => lesson.id).sort());
+    expect(new Set(lessons.map(lesson => lesson.learningVisual?.title)).size).toBe(42);
     expect(new Set(lessons.map(lesson => lesson.learningVisual?.kind)).size).toBeGreaterThanOrEqual(7);
     for (const lesson of lessons) {
       expect(lesson.learningVisual, lesson.id).toBeDefined();
@@ -52,7 +53,7 @@ describe('Ausgelieferter Lernkatalog', () => {
   it('gives every lesson readable sections, relevant emphasis and an inline explanation diagram', () => {
     const lessons = baseContent.weeks.flatMap(week => week.lessons);
     const explanations = { ...earlyExplanationSections, ...lateExplanationSections };
-    expect(Object.keys(explanations).sort()).toEqual(lessons.map(lesson => lesson.id).sort());
+    expect(Object.keys(explanations).sort()).toEqual(lessons.filter(lesson => !lesson.title.startsWith("Praxisfall:")).map(lesson => lesson.id).sort());
     for (const lesson of lessons) {
       const sections = lesson.explanationSections!;
       expect(sections.length, lesson.id).toBeGreaterThanOrEqual(2);
@@ -71,7 +72,7 @@ describe('Ausgelieferter Lernkatalog', () => {
       const week = baseContent.weeks.find(item => item.id === Number(module.id.slice(1)));
       expect(week, module.id).toBeDefined();
       expect(week?.title, module.id).toBe(module.title);
-      expect(week?.lessons.map(lesson => lesson.title), module.id).toEqual(module.lessons.map(lesson => lesson[0]));
+      expect(week?.lessons.filter(lesson => !lesson.title.startsWith("Praxisfall:")).map(lesson => lesson.title), module.id).toEqual(module.lessons.map(lesson => lesson[0]));
       expect(week?.outcomes, module.id).toEqual(module.completion_criteria);
       // The source's word "null" is clarified as the number 0 in the quiz,
       // so it cannot be confused with JSON null from the same data lesson.
