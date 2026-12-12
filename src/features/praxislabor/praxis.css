@@ -70,3 +70,5 @@
 
 .praxis-host{min-width:0} .praxis-host #kl{border-radius:16px;overflow:hidden}
 @media (max-width:900px){.praxis-host .kl-shell{grid-template-columns:1fr}.praxis-host .kl-side{order:2}}
+
+.kl-coach{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;justify-items:start}.kl-coach #kl-coach-msg{width:100%}.kl-coach a.kl-btn{display:inline-block;text-decoration:none}

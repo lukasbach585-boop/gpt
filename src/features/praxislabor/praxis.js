@@ -1,5 +1,6 @@
 import D from "./missions.json";
 import markup from "./markup.html?raw";
+import { buildCoachMessage, coachTarget, transferCoach } from "../../lib/coach.js";
 
 export function mountPraxisLab(host) {
   host.innerHTML=markup;
@@ -65,6 +66,29 @@ function render(focus){
  if(view==="memo")renderMemo(); else if(view==="bench")renderBench(); else if(view==="visual")renderVisual(); else renderCase();
  if(focus){body.focus({preventScroll:true});body.scrollIntoView({block:"start"});}
 }
+const coachLabel = () => coachTarget().includes('/dots?id=') ? 'Mit Rüdiger üben' : 'Mit ChatGPT üben';
+function coachControls(){
+ return '<div class="kl-coach">'+b(coachLabel(),"kl-coach")+'<span class="kl-muted">Fall kopieren und im Chat einfügen. Nichts wird automatisch gesendet.</span><div id="kl-coach-msg" role="status"></div></div>';
+}
+async function handoffCoach(){
+ const panel=byId("kl-coach-msg");if(!panel)return;
+ const d=D[active][3][variant], v=visualLabs[visualIndex];
+ const opt=view==="visual" ? {
+  title:v.name,task:v.intro, facts:visualInput<0?[]:[["Ausgangslage",v.factors[visualInput]]],
+  decision:visualPrediction<0?undefined:v.answers[visualPrediction]
+ } : {
+  title:d[0],task:d[1], facts:d[2],decision:selected<0?undefined:d[3][selected],
+  confidence:confidence==='high'?'sehr sicher':confidence==='low'?'noch unsicher':undefined,
+  outcome:result?(result.ok?'Entscheidung nachvollziehbar':'Entscheidung noch nicht ausreichend belegt'):undefined
+ };
+ const message=buildCoachMessage(opt);
+ panel.textContent="Fall wird kopiert …";
+ const r=await transferCoach(message);
+ if(!r.ok){
+  panel.innerHTML='<label for="kl-coach-copy">Bitte kopiere den Fall manuell und öffne dann den Chat.</label><textarea id="kl-coach-copy" readonly rows="5">'+escape(message)+'</textarea><a class="kl-btn" href="'+escape(r.target)+'">Chat öffnen</a>';
+  const copy=byId("kl-coach-copy");copy.focus();copy.select();
+ }else panel.textContent="Fall kopiert. Im Chat einfügen.";
+}
 function renderCase(){
  const m=D[active], d=m[3][variant], prev=state.history[active-1]?.at(-1), due=D.findIndex((_,i)=>progress(i).due);
  const story=variant===0&&prev?(prev.ok?"Vorakte: Dein Prüfschritt hat den Fall sauber eingegrenzt. Das Team setzt den Pilot fort.":"Vorakte: Die Abweichung blieb ungeklärt. Das Team bleibt im Prüfmodus und prüft jetzt die nächste Schwachstelle."):"";
@@ -79,7 +103,7 @@ function renderCase(){
  '<p class="kl-muted" id="kl-decision-label">2. Entscheide, was der Betrieb tun soll.</p><div class="kl-options" role="group" aria-labelledby="kl-decision-label">'+d[3].map((x,j)=>'<button type="button" class="kl-btn" data-o="'+j+'" aria-pressed="'+(selected===j)+'" '+(result?'disabled':'')+'>'+escape(x)+'</button>').join("")+'</div>'+
  '<p class="kl-muted" id="kl-confidence-label">3. Wie sicher bist du?</p><div class="kl-inline" role="group" aria-labelledby="kl-confidence-label">'+[["low","Noch unsicher"],["high","Sehr sicher"]].map(([k,x])=>'<button type="button" class="kl-btn" data-c="'+k+'" aria-pressed="'+(confidence===k)+'" '+(result?'disabled':'')+'>'+x+'</button>').join("")+'</div>'+
  (hint?'<div class="kl-note kl-tip">'+(hint===1?"Schau auf den Unterschied zwischen dem, was die Unterlagen zeigen, und dem, was dein Team daraus folgern darf.":escape(d[7]))+'</div>':"")+
- (result?feedback(): '<div class="kl-inline" style="margin-top:14px">'+b("Entscheidung prüfen","kl-check","kl-btn kl-primary")+(hint<2?b(hint?"Zweiter Hinweis":"Hinweis","kl-hint"):"")+'</div><p class="kl-status" id="kl-live" role="status"></p>');
+ (result?feedback(): '<div class="kl-inline" style="margin-top:14px">'+b("Entscheidung prüfen","kl-check","kl-btn kl-primary")+(hint<2?b(hint?"Zweiter Hinweis":"Hinweis","kl-hint"):"")+'</div><p class="kl-status" id="kl-live" role="status"></p>')+coachControls();
 }
 function feedback(){
  const d=D[active][3][variant], next=route(), outcome=result.ok?"Der Vorgang geht mit belastbarer Begründung an die richtige Stelle.":"Die Folge: Der Vorgang bleibt offen. Ohne passende Belege wäre eine falsche Freigabe möglich.";
@@ -125,6 +149,7 @@ body.addEventListener("click",ev=>{
  if(choose(t,"data-u",a=>{simulated={...simulated,unit:a};state.tools.scenario=simulated;save();render();repaintFocus(t);}))return;
  if(choose(t,"data-a",a=>{simulated={...simulated,amount:a};state.tools.scenario=simulated;save();render();repaintFocus(t);}))return;
  switch(t.id){
+  case "kl-coach":void handoffCoach();break;
   case "kv-run":runVisual();break;
   case "kl-visual":switchView("visual");break;
   case "kl-check":{
@@ -172,7 +197,7 @@ function renderVisual(){
  '<p class="kl-question" id="kv-factor-title">1. Ausgangslage wählen</p><div class="kl-options" role="group" aria-labelledby="kv-factor-title">'+x.factors.map((s,i)=>'<button type="button" class="kl-btn" data-vfactor="'+i+'" aria-pressed="'+(i===visualInput)+'">'+escape(s)+'</button>').join("")+'</div>'+
  '<p class="kl-question" id="kv-predict-title">2. Was erwartest du?</p><div class="kl-inline" role="group" aria-labelledby="kv-predict-title">'+x.answers.map((s,i)=>'<button type="button" class="kl-btn" data-vanswer="'+i+'" aria-pressed="'+(i===visualPrediction)+'">'+escape(s)+'</button>').join("")+'</div>'+
  '<div class="kl-inline" style="margin-top:12px">'+b("Ablauf starten","kv-run","kl-btn kl-primary")+b("Zur Fallakte","kl-resume")+'</div><p class="kl-status" id="kv-status" role="status">'+(visualStep>0&&!y?"Simulation läuft …":"")+'</p>'+
- (y?'<div class="kl-note '+(visualPrediction===y.id?"":"kl-error")+'" role="status" id="kv-result" tabindex="-1"><h3>'+escape(y.headline)+'</h3><p><strong>'+ (visualPrediction===y.id?"Deine Vorhersage passt.":"Deine Vorhersage weicht ab.") +'</strong> '+escape(y.why)+'</p><div class="kv-metrics">'+y.metrics.map(([label,value,pct])=>'<div class="kv-metric"><small>'+escape(label)+'</small><strong>'+escape(value)+'</strong>'+(typeof pct==="number"?'<div class="kv-meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':"")+'</div>').join("")+'</div><p style="margin-top:10px">Teste eine andere Ausgangslage: Wann ändert sich die Entscheidung?</p></div>':"");
+ (y?'<div class="kl-note '+(visualPrediction===y.id?"":"kl-error")+'" role="status" id="kv-result" tabindex="-1"><h3>'+escape(y.headline)+'</h3><p><strong>'+ (visualPrediction===y.id?"Deine Vorhersage passt.":"Deine Vorhersage weicht ab.") +'</strong> '+escape(y.why)+'</p><div class="kv-metrics">'+y.metrics.map(([label,value,pct])=>'<div class="kv-metric"><small>'+escape(label)+'</small><strong>'+escape(value)+'</strong>'+(typeof pct==="number"?'<div class="kv-meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':"")+'</div>').join("")+'</div><p style="margin-top:10px">Teste eine andere Ausgangslage: Wann ändert sich die Entscheidung?</p></div>':"")+coachControls();
 }
 function runVisual(){
  if(visualInput<0||visualPrediction<0){byId("kv-status").textContent="Wähle zuerst Ausgangslage und Vorhersage.";return;}

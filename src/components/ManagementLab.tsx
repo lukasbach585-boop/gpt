@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ClipboardList, Flag, FlaskConical, Gauge, RotateCcw } from 'lucide-react';
 import { useLearning } from '../context';
+import { CoachHandoff } from './CoachHandoff';
+import type { CoachCase } from '../lib/coach.js';
 
 const stations = ['Pilot auswählen', 'Nutzen rechnen', 'Freigabe entscheiden'];
 const options = [
@@ -42,6 +44,22 @@ export function ManagementLab() {
     if (new Set([...passedBatches, batch + 3]).size === batches.length) mark(batch + 3, 2);
     else mark(batch + 3);
   }
+  const coachCase: CoachCase = station === 0 ? {
+    title: 'Welcher Pilot ist in vier Wochen prüfbar?',
+    task: 'Wähle einen Einstieg. Du hast Zugang zu freigegebenen Handbüchern und eine Fachprüferin.',
+    facts: options.map(o => [o.title, o.data + '; ' + o.review]),
+    decision: chosen === null ? undefined : options[chosen].title,
+  } : station === 1 ? {
+    title: 'Ab wann trägt sich die Dokumentensuche?',
+    task: 'Erreiche einen positiven monatlichen Saldo und plane mindestens zwei Minuten Fachprüfung pro Fall ein.',
+    facts: [['Ausgangslage', '15 Minuten Suche, 120 Fälle im Monat, 45 € je Stunde, 450 € Betriebskosten pro Monat']],
+    decision: post + ' Minuten Suche und ' + review + ' Minuten Fachprüfung',
+  } : {
+    title: 'Reicht die Qualität für den Pilot? · ' + data.label,
+    task: 'Entscheide über die Freigabe. Ziele: mindestens 46 korrekte Fundstellen, 10 Rückfragen, keine kritischen Fehler und keine unberechtigten Zugriffe.',
+    facts: [['Testlauf', data.valid + ' von 50 korrekte Fundstellen; ' + data.absent + ' von 10 Rückfragen; ' + data.critical + ' kritische Fehler; ' + data.unauthorized + ' unberechtigte Zugriffe']],
+    decision: decision === null ? undefined : decisions[decision],
+  };
   return <div className="manager-lab">
     <header className="lab-heading"><div className="eyebrow"><FlaskConical size={16}/> FALLWERKSTATT</div><h1>Ein KI-Pilot im Fachbereich</h1><p>Du verantwortest einen vierwöchigen Pilot. Wähle einen geeigneten Prozess, rechne den Nutzen durch und entscheide anhand der Testergebnisse. Alle Zahlen gehören zum Übungsfall.</p></header>
     <nav className="station-list" aria-label="Station wählen">{stations.map((s, i) => <button key={s} onClick={() => setStation(i)} aria-current={i === station ? 'step' : undefined}><span>{saved.includes(i) ? <Check size={18} aria-label="Gelöst"/> : '0' + (i + 1)}</span>{s}</button>)}</nav>
@@ -63,6 +81,7 @@ export function ManagementLab() {
         <div className="match-options">{decisions.map((d,i) => <button key={d} onClick={() => assess(i)}>{d}</button>)}</div>
         {decision !== null && <div className="workshop-feedback" role="status"><strong>{decision === data.expected ? 'Entscheidung passt.' : 'Überprüfe deine Entscheidung.'}</strong><p>{data.feedback}</p></div>}
         <p>{passedBatches.length} von 3 Testläufen richtig beurteilt.</p></>}
+      <CoachHandoff key={station + ":" + batch} exercise={coachCase} />
     </section>
     <footer className="lab-foot"><span>{stations.filter((_, i) => saved.includes(i)).length} von 3 Stationen gelöst</span>{stations.every((_, i) => saved.includes(i)) && <button className="text-link" onClick={() => navigate('portfolio')}>Zum Praxistransfer ins Portfolio <ArrowRight size={16}/></button>}{saved.length > 0 && <button className="text-link" onClick={() => { updateProgress(p => ({ ...p, practice: { ...p.practice, 'manager-lab-v1': {text:'', checked:[]} } })); setStation(0); setChosen(null); setPost(8); setReview(3); setSubmitted(false); setDecision(null); setBatch(0); }}><RotateCcw size={15}/>Fall erneut üben</button>}</footer>
   </div>;

@@ -12,6 +12,7 @@ import { ManagementLab } from './components/ManagementLab';
 import { PortfolioPage } from './components/PortfolioPage';
 import { PlannerPage } from './components/PlannerPage';
 import { PraxisLab } from './components/PraxisLab';
+import { configureCoachFromHash } from './lib/coach.js';
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 const CONTENT_KEY = 'ki-kompass-content-v2';
@@ -28,6 +29,7 @@ const navItems = [
 ] as const;
 
 function initialPage(): Page {
+  configureCoachFromHash();
   const hash = window.location.hash.slice(1);
   return [...navItems.map(n => n.id), 'library', 'settings'].includes(hash) ? hash as Page : 'dashboard';
 }
