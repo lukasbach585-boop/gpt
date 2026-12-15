@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { drills, stageFor, plannedDate, todayIndex, validatePack } from './interview';
+import { guided, drills, stageFor, plannedDate, todayIndex, validatePack } from './interview';
 describe('interview sprint',()=>{
   it('covers the 29 daily reminders and all four perspectives',()=>{
     expect(plannedDate(0).toISOString().slice(0,10)).toBe('2026-12-16');
     expect(plannedDate(28).toISOString().slice(0,10)).toBe('2027-01-13');
     expect(drills.length).toBe(29);
+    expect(guided.length).toBe(drills.length);
+    expect(new Set(guided).size).toBe(drills.length);
     expect(new Set(drills.map(x=>x.role)).size).toBe(4);
     expect([0,7,14,21,28].map(stageFor)).toEqual([0,1,2,3,3]);
   });

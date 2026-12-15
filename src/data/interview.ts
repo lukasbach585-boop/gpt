@@ -50,3 +50,41 @@ export function validatePack(raw:unknown):PrivatePack {
   for(const [key,val] of Object.entries(obj.overrides)) if(!/^(0|[1-9][0-9]?)$/.test(key)||Number(key)>=drills.length||!val||!txt(val.model)||('follow' in val && !txt(val.follow))) throw new Error('Ein Tagesbeispiel hat ein ungültiges Format.');
   return obj as PrivatePack;
 }
+
+export const roleLens = [
+  'IT will erkennen, ob dein Vorschlag bei Fehlern und im Betrieb beherrschbar bleibt. Mach Datenweg, Zuständigkeit und Grenze sichtbar.',
+  'Die Geschäftsführung will eine Entscheidung treffen können: Welches Problem lohnt den Aufwand, wer trägt Verantwortung und wann wird neu entschieden?',
+  'Das Digitalisierungsmanagement will wissen, ob die Lösung in den vorhandenen Ablauf passt und die Fachbereiche damit arbeiten können.',
+  'Personal will belegen können, wie du tatsächlich handelst, Menschen mitnimmst und mit Wissenslücken umgehst. Ein Beispiel zählt mehr als ein Etikett.',
+] as const;
+export const guided = [
+  'Ordne drei Stichwörter zu: Begehung → Prozessverständnis, getesteter Flow → eigener technischer Beitrag, offener Betriebscheck → ehrliche Grenze. Wähle pro Teil nur einen Beleg.',
+  'Eine Notiz wird in zwei Listen nachgetragen. Markiere gedanklich: Wo entsteht die doppelte Arbeit, was ist die Ausnahme und welche Zahl würdest du vorher erfassen?',
+  'Sortiere: Pflichtfeld fehlt, uneinheitlicher Freitext, Statuswechsel nach Freigabe. Was gehört in feste Regeln, was darf ein Modell als Entwurf bearbeiten?',
+  'Vergleiche: 50 häufige interne Protokolle oder zwei komplexe Vertragsfälle mit Außenwirkung. Was würdest du zuerst prüfen? Nenne die Voraussetzung für deinen Favoriten.',
+  'Wähle einen Schritt aus einem früheren Job. Schreibe nur drei Stichworte: vorher, mein Eingriff, sichtbarer Unterschied. Streiche jede Wirkung, die du nicht belegen kannst.',
+  'Der Assistent nennt ein Datum ohne Fundstelle. Entscheide zuerst: zeigen, als unsicher markieren oder stoppen? Welche Prüfung übernimmt kein Sprachmodell?',
+  'Diktat spart vier Minuten, Korrektur dauert drei. Welcher Zeitgewinn bleibt? Nenne zusätzlich eine Kennzahl für die inhaltliche Qualität.',
+  'Eine Anfrage endet mit Timeout. Du hast dieselbe Prozess-ID beim erneuten Versuch. Markiere im Ablauf, wo du prüfst, ob die Aufgabe schon existiert.',
+  'Zwei Handbuchstände widersprechen sich. Wähle: jüngeres Datum allein, Freigabestand plus Fundstelle, oder beide Texte ungeprüft mischen. Begründe den Schritt.',
+  'Eine Testperson hat nur Zugriff auf Projekt A. Welche drei Dinge dürfen aus Projekt B nicht erscheinen: Trefferliste, Textauszug, Hinweis auf Existenz?',
+  'Sortiere die ersten Schritte: weitere Eingaben stoppen, internen Meldeweg nutzen, freigegebenen Ersatz zeigen. Was ist nicht deine Aufgabe?',
+  'Zwei Abteilungen nennen verschiedene IDs für denselben Vorgang. Trenne technische Normalisierung von der fachlichen Entscheidung, welche Quelle führend ist.',
+  'Ein Dokument fordert den Agenten auf, eine Aufgabe außerhalb seines Bereichs zu erstellen. Entscheide, an welcher Stelle der Ablauf das blockieren muss.',
+  'Bringe in Reihenfolge: Aufgabe, freigegebene Notiz, Entwurf, Prüfung, fachliche Freigabe. Ergänze an einer Stelle den Schutz vor doppelter Ausführung.',
+  'Fülle nur die vier Felder aus: erstes Team, ein Ablauf, Vorher-Messung, Stoppsignal. Vertage alles, was du für den ersten Test nicht wirklich brauchst.',
+  'Sortiere drei Fehler: Überschrift falsch, Pflichtfeld fehlt, erfundene Zusage an Kunden. Welcher stoppt den Pilot und welcher lässt sich beheben?',
+  'Rechne erst pro Fall (6−2 Min.), dann für 30 Fälle. Welche zusätzliche Zahl brauchst du, um daraus seriös einen Euro-Wert abzuleiten?',
+  'Ergänze zu einem guten Referenzfall je einen fehlerhaften und einen nicht berechtigten Fall. Lege für beide fest, woran du das richtige Verhalten erkennst.',
+  'Ordne vier Aufgaben zu: Fehler erkennen, Fachbereich informieren, manuell weiterarbeiten, technische Ursache beheben. Wer übernimmt welche Aufgabe?',
+  'Ein Team nutzt das neue Werkzeug nach der Schulung kaum. Wähle eine Frage, mit der du herausfindest, ob Nutzen, Bedienung oder Vertrauen fehlen.',
+  'Ein Ausnahmefall ist zuverlässig erkennbar, ein zweiter nicht. Skizziere für beide getrennt: manuell weiter, Pilot ändern oder Rollout pausieren.',
+  'Teile ein Blatt in „mein Beitrag“ und „IT-Review“. Sortiere Datenmapping, fachliche Abnahme, Produktivrechte und Alarmierung. Markiere gemeinsame Entscheidungen.',
+  'Ordne Auswählen, Messen und Skalierungsentscheidung den Tagen 30, 60 und 90 zu. Ergänze je ein sichtbares Ergebnis statt einer vagen Aktivität.',
+  'Vergleiche Eigenbau und Kauf anhand eines Punktes, der den Betrieb wirklich verändert: Datenweg, Support oder Ablösung. Welche Information fehlt noch?',
+  'Vervollständige nur in Stichworten: „Ich kann …; mehr Tiefe brauche ich bei …; zuletzt habe ich dafür …; als Nächstes prüfe ich …“.',
+  'Wähle je einen Beleg für Prozessverständnis, technisches Testen und Einführung. Streiche den schwächsten Doppelbeleg und ersetze ihn durch eine konkrete Grenze.',
+  'Setze vier englische Satzanfänge fort: „We observed …“, „We decided …“, „The owner is …“, „The next test is …“.',
+  'Verknüpfe je eine Nachfrage mit der Rolle: Kosten, Rechte, Tool-Anschluss, Einbindung des Teams. Wähle zuerst die Rolle, die dir noch schwerfällt.',
+  'Schreibe drei Stichworte auf: mein stärkster Beleg, mein erster Pilot, meine Frage an die Runde. Übe statt neuer Inhalte nur den wackligsten Übergang.',
+] as const;

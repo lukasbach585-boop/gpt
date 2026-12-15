@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, Clock3, Mic, Target } from 'lucide-react';
-import { drills, roles, stages, stageFor, plannedDate, todayIndex, validatePack } from '../data/interview';
+import { drills, roles, stages, stageFor, plannedDate, todayIndex, validatePack, guided, roleLens } from '../data/interview';
 import { CoachHandoff } from './CoachHandoff';
 import './interview.css';
 
@@ -18,6 +18,7 @@ export function InterviewSprint(){
   const [saved,setSaved]=useState(loadSaved);
   const [pack,setPack]=useState(loadPack);
   const [review,setReview]=useState(false);
+  const [step,setStep]=useState<0|1|2>(0);
   const [error,setError]=useState('');
   const [panel,setPanel]=useState<number|null>(null);
   const [privateOpen,setPrivateOpen]=useState(false);
@@ -25,7 +26,7 @@ export function InterviewSprint(){
   const entry=saved[day]||{};
   const ready=Object.values(saved).filter(v=>v.rating).length;
   const recall=Object.keys(saved).map(Number).filter(i=>i!==day&&drills[i]&&saved[i].due!==undefined&&saved[i].due!<=today).sort((a,b)=>saved[a].due!-saved[b].due!)[0];
-  function select(index:number){setDay(index);setReview(false);}
+  function select(index:number){setDay(index);setReview(false);setStep(0);}
   function save(changes:Entry){
     const value={...saved,[day]:{...entry,...changes}};setSaved(value);
     try{localStorage.setItem(progressKey,JSON.stringify(value));}catch{setError('Der Browserspeicher ist nicht verfügbar. Deine Antwort bleibt nur in dieser Sitzung.');}
@@ -43,7 +44,7 @@ export function InterviewSprint(){
   }
   return <section className="isprint">
     <header className="is-hero"><span className="eyebrow"><Target size={17}/> BEWERBUNGSTRAINING</span><h1>Interview-Sprint</h1>
-      <p>Übe Fachwissen und überzeugende Antworten in kleinen Etappen. Für die Bahn, die Mittagspause oder den Abend.</p>
+      <p>Erst Argumente und Beispiel verstehen, dann eine kleine Übung lösen. Die freie Antwort kommt zum Schluss.</p>
       <div className="is-stat"><span><CalendarDays size={16}/>29 Tagesübungen</span><span>{ready} von 29 bearbeitet</span></div>
     </header>
     <div className="is-dashboard">
@@ -70,17 +71,38 @@ export function InterviewSprint(){
       <h2 id="drill-title">{lesson.title}</h2><p className="is-role-pill"><Mic size={16}/> {roles[lesson.role]}</p>
       <div className="is-controls" aria-label="Zeitbudget">{([5,20] as const).map(n=><button key={n} className={'btn '+(mode===n?'btn-primary':'btn-secondary')} aria-pressed={mode===n} onClick={()=>setMode(n)}><Clock3 size={15}/>{n===5?'5 Minuten · kurz':'20 Minuten · Bahn oder Feierabend'}</button>)}</div>
       <p className="is-question">{lesson.question}</p>
-      <p>{mode===5?'1 Min. überlegen · 2 Min. frei antworten · 2 Min. vergleichen und einen Satz verbessern.':'3 Min. Begriff aus dem Kopf erklären · 7 Min. eigenes Beispiel skizzieren · 5 Min. frei antworten und Rückfrage üben · 5 Min. abgleichen und neu formulieren.'}</p>
-      {mode===20&&<p><strong>Vertiefung:</strong> Welche Grenze oder welches Risiko könnte jemand aus einem anderen Bereich einwenden? Antworte mit einem konkreten Gegenbeispiel oder Test.</p>}
-      <label className="field"><span>Deine Antwort (freiwillig, nur auf diesem Gerät)</span><textarea rows={mode===5?2:4} maxLength={3000} value={entry.answer||''} onChange={e=>save({answer:e.target.value})} placeholder="Antwort zuerst in eigenen Worten. Im Zug geht das auch leise als Stichpunkte." /></label>
-      <button className="btn btn-primary" aria-expanded={review} onClick={()=>setReview(!review)}>{review?'Beispiel ausblenden':'Antwort abgleichen'}</button>
-      {review&&<div className="is-answer callout">
-        <p><strong>Darauf kommt es an:</strong> {lesson.criteria}</p><p><strong>Beispielantwort:</strong> {pack?.overrides[String(day)]?.model||lesson.model}</p>
-        <p><strong>Kritische Rückfrage:</strong> {pack?.overrides[String(day)]?.follow||lesson.follow}</p>
-        <div className="is-controls"><button className="btn btn-secondary" aria-pressed={entry.rating==='repeat'} onClick={()=>save({rating:'repeat',due:today+1})}>Morgen wiederholen</button><button className="btn btn-secondary" aria-pressed={entry.rating==='solid'} onClick={()=>save({rating:'solid',due:today+4})}>Antwort sitzt</button></div>
-        {entry.rating&&<p role="status">{entry.rating==='repeat'?'Wiederholung für morgen vorgemerkt.':'Wiederholung in vier Tagen vorgemerkt.'}</p>}
-      </div>}
-      <CoachHandoff key={day} exercise={{title:'Interviewtraining · '+lesson.title,task:lesson.question+' Bewerte im Rollenspiel meine frei formulierte Antwort; stelle zunächst eine kritische Rückfrage.',facts:[['Gesprächsperspektive',roles[lesson.role]],['Übung','Eine Frage auf einmal. Keine vertraulichen Fälle oder Notizen übertragen.']]}}/>
+      <p>{mode===5?'2 Min. Beispiel verstehen · 2 Min. üben · 1 Min. in eigenen Worten.':'6 Min. Argument und Beispiel verstehen · 7 Min. am Fall üben · 7 Min. frei antworten und vergleichen.'}</p>
+      <div className="is-controls is-steps" aria-label="Lernschritte">
+        {(['Argument & Beispiel','Geführt üben','Selbst antworten'] as const).map((label,i)=><button key={i} className={'btn '+(i===step?'btn-primary':'btn-secondary')} aria-pressed={i===step} aria-controls="interview-step" onClick={()=>{setStep(i as 0|1|2);setReview(false);}}>{i+1}. {label}</button>)}
+      </div>
+      <div id="interview-step" className="is-step">
+        {step===0&&<>
+          <h3>Worauf dein Gegenüber achtet</h3><p>{roleLens[lesson.role]}</p>
+          <p><strong>Dein Antwortgerüst:</strong> {lesson.criteria}</p>
+          <div className="callout is-answer"><strong>So kann eine Antwort klingen</strong><p>{pack?.overrides[String(day)]?.model||lesson.model}</p></div>
+          <p>Übernimm den Aufbau, nicht den Wortlaut. Ersetze Beispiel und Ergebnis durch das, was du selbst belegen kannst.</p>
+          <button className="btn btn-primary" onClick={()=>setStep(1)}>Zur kleinen Übung <ArrowRight size={16}/></button>
+        </>}
+        {step===1&&<>
+          <h3>Kleine Übung mit Leitplanke</h3><p>{guided[day]}</p>
+          <p><strong>Prüfe deine Stichworte:</strong> {lesson.criteria}</p>
+          {mode===20&&<p><strong>Vertiefung:</strong> Welche Grenze würde jemand aus einem anderen Bereich einwenden? Notiere einen Test, mit dem du das klären könntest.</p>}
+          <button className="btn btn-primary" onClick={()=>{setStep(2);setReview(false);}}>Jetzt selbst formulieren <ArrowRight size={16}/></button>
+        </>}
+        {step===2&&<>
+          <h3>Deine freie Antwort</h3>
+          <p>Versuch es ohne die Vorlage. Ein konkretes Beispiel und eine ehrliche Grenze sind stärker als eine perfekt klingende Antwort.</p>
+          <label className="field"><span>Deine Stichworte (freiwillig, nur auf diesem Gerät)</span><textarea rows={mode===5?2:4} maxLength={3000} value={entry.answer||''} onChange={e=>save({answer:e.target.value})} placeholder="Im Zug reichen drei klare Stichpunkte." /></label>
+          <button className="btn btn-primary" aria-expanded={review} onClick={()=>setReview(!review)}>{review?'Abgleich ausblenden':'Antwort abgleichen'}</button>
+          {review&&<div className="is-answer callout">
+            <p><strong>Darauf kommt es an:</strong> {lesson.criteria}</p><p><strong>Beispielantwort:</strong> {pack?.overrides[String(day)]?.model||lesson.model}</p>
+            <p><strong>Kritische Rückfrage:</strong> {pack?.overrides[String(day)]?.follow||lesson.follow}</p>
+            <div className="is-controls"><button className="btn btn-secondary" aria-pressed={entry.rating==='repeat'} onClick={()=>save({rating:'repeat',due:today+1})}>Morgen wiederholen</button><button className="btn btn-secondary" aria-pressed={entry.rating==='solid'} onClick={()=>save({rating:'solid',due:today+4})}>Antwort sitzt</button></div>
+            {entry.rating&&<p role="status">{entry.rating==='repeat'?'Wiederholung für morgen vorgemerkt.':'Wiederholung in vier Tagen vorgemerkt.'}</p>}
+          </div>}
+          <CoachHandoff key={day} exercise={{title:'Interviewtraining · '+lesson.title,task:lesson.question+' Bewerte im Rollenspiel meine frei formulierte Antwort; stelle zunächst eine kritische Rückfrage.',facts:[['Gesprächsperspektive',roles[lesson.role]],['Übung','Eine Frage auf einmal. Keine vertraulichen Fälle oder Notizen übertragen.']]}}/>
+        </>}
+      </div>
       <div className="is-controls"><button className="btn btn-secondary" disabled={day===0} onClick={()=>select(day-1)}>Vorherige Übung</button><button className="btn btn-secondary" disabled={day===drills.length-1} onClick={()=>select(day+1)}>Nächste Übung</button></div>
     </article>
     <p className="is-note">Nach einer kurzen Runde darfst du aufhören. Versäumte Tage musst du nicht nachholen: Übe den heutigen Fall und greif später gezielt eine unsichere Antwort auf.</p>

@@ -24,3 +24,7 @@
 .is-launch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;background:#e8f1e8;border:1px solid #d5e1d4;border-radius:12px;padding:12px 15px}
 .is-launch .btn{min-height:44px}
 @media(max-width:640px){.is-dashboard,.is-plan{grid-template-columns:1fr}.is-plan{gap:9px}.is-stat{gap:5px}}
+.is-steps{margin:14px 0}
+.is-step{padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 14px}
+.is-step .callout{margin:12px 0}
+.is-step h3{margin:0 0 7px}
