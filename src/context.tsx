@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ContentPack, Progress } from './types';
 
-export type Page = 'dashboard' | 'werkstatt' | 'praxislabor' | 'path' | 'planner' | 'studio' | 'exams' | 'portfolio' | 'notes' | 'library' | 'settings';
+export type Page = 'dashboard' | 'werkstatt' | 'praxislabor' | 'interviewsprint' | 'path' | 'planner' | 'studio' | 'exams' | 'portfolio' | 'notes' | 'library' | 'settings';
 export type LearningContext = {
   progress: Progress;
   content: ContentPack;
